@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Sentinel is a local-first system and network visibility dashboard.">
+  <title>Sentinel — Security Operations</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="Sentinel home">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 26 7v8c0 7-4.2 11.5-10 14C10.2 26.5 6 22 6 15V7l10-4Z"/><path d="m11.5 15.5 3 3 6-6"/></svg></span>
+        <span><strong>SENTINEL</strong><small>SECURITY CONSOLE</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◈</span> Overview <span class="nav-pip"></span></a>
+        <a class="nav-link" href="#network"><span class="nav-icon">⌘</span> Network activity</a>
+        <a class="nav-link" href="#processes"><span class="nav-icon">▤</span> Processes</a>
+        <a class="nav-link" href="#insights"><span class="nav-icon">◎</span> Security insights</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-card"><span class="live-dot"></span><div><strong>LOCAL MONITOR</strong><small>Data stays on this device</small></div></div>
+        <div class="side-footer">SENTINEL <span>·</span> v1.0.0<br><span class="muted">Read-only monitoring</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="breadcrumb">WORKSPACE <span>/</span> <strong>OVERVIEW</strong></div>
+        <div class="top-actions"><span class="local-pill"><i></i> LOCAL DEVICE</span><span class="top-divider"></span><span id="clock" class="clock">--:--:--</span><button id="refreshButton" class="refresh-button" type="button" title="Refresh snapshot"><span>↻</span> Refresh</button></div>
+      </header>
+
+      <section class="page-heading">
+        <div><div class="eyebrow">THREAT VISIBILITY / SYSTEM TELEMETRY</div><h1>Security overview<span class="heading-period">.</span></h1><p class="subheading">A live look at your device health and network activity.</p></div>
+        <div class="status-chip"><span class="live-dot"></span><span>MONITORING ACTIVE</span></div>
+      </section>
+
+      <section class="notice-bar"><span class="notice-icon">i</span><p><strong>Local-first mode.</strong> Sentinel reads telemetry from this computer only. Review indicators are heuristics—not a malware scan or a guarantee of security.</p><span class="notice-tag">READ ONLY</span></section>
+
+      <section class="metrics-grid" aria-label="System metrics">
+        <article class="metric-card"><div class="metric-top"><span>CPU UTILIZATION</span><span class="metric-icon cyan">⌁</span></div><div class="metric-value"><strong id="cpuValue">—</strong><span>%</span></div><div class="meter"><i id="cpuBar"></i></div><div class="metric-foot"><span>Processor load</span><span id="cpuFoot">Live</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span>MEMORY USAGE</span><span class="metric-icon violet">▥</span></div><div class="metric-value"><strong id="memoryValue">—</strong><span>%</span></div><div class="meter"><i id="memoryBar"></i></div><div class="metric-foot"><span id="memoryDetail">RAM utilization</span><span id="memoryFoot">Live</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span>DISK UTILIZATION</span><span class="metric-icon amber">▤</span></div><div class="metric-value"><strong id="diskValue">—</strong><span>%</span></div><div class="meter"><i id="diskBar"></i></div><div class="metric-foot"><span id="diskDetail">System drive</span><span id="diskFoot">Live</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span>ESTABLISHED LINKS</span><span class="metric-icon green">⌘</span></div><div class="metric-value"><strong id="connectionValue">—</strong><span class="metric-unit">connections</span></div><div class="metric-underline"><i></i></div><div class="metric-foot"><span>Active TCP sessions</span><span id="listeningFoot">— listening</span></div></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel chart-panel" id="network">
+          <div class="panel-heading"><div><div class="eyebrow">PERFORMANCE / REAL TIME</div><h2>Device activity</h2></div><span class="live-label"><i></i> LIVE</span></div>
+          <div class="chart-legend"><span><i class="legend-dot cpu-dot"></i> CPU</span><span><i class="legend-dot memory-dot"></i> Memory</span><span class="chart-unit">UTILIZATION · %</span></div>
+          <div class="chart-wrap"><canvas id="resourceChart" aria-label="CPU and memory usage over time" role="img"></canvas><div id="chartEmpty" class="chart-empty">Collecting performance samples…</div></div>
+          <div class="chart-divider"></div>
+          <div class="traffic-row"><div><div class="traffic-label"><span class="arrow down">↓</span> DOWNLOAD</div><strong id="downloadRate">—</strong><small>/ sec</small></div><div><div class="traffic-label"><span class="arrow up">↑</span> UPLOAD</div><strong id="uploadRate">—</strong><small>/ sec</small></div><div class="traffic-total"><span>SESSION RECEIVED</span><strong id="receivedTotal">—</strong></div><div class="traffic-total"><span>SESSION SENT</span><strong id="sentTotal">—</strong></div></div>
+        </article>
+
+        <article class="panel insights-panel" id="insights">
+          <div class="panel-heading"><div><div class="eyebrow">LOCAL RULE CHECKS</div><h2>Security insights</h2></div><span id="alertCount" class="count-badge">—</span></div>
+          <div id="alertList" class="alert-list"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+          <div class="panel-note"><span>ⓘ</span> Findings are generated on this device from local system data.</div>
+        </article>
+      </section>
+
+      <section class="content-grid lower-grid">
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><div class="eyebrow">SOCKET VISIBILITY</div><h2>Network connections</h2></div><span id="connectionCount" class="subtle-count">— records</span></div>
+          <div class="table-scroll"><table><thead><tr><th>PROCESS</th><th>LOCAL ADDRESS</th><th>REMOTE ADDRESS</th><th>STATE</th></tr></thead><tbody id="connectionTable"><tr><td colspan="4" class="empty-cell">Loading local connections…</td></tr></tbody></table></div>
+          <div class="table-footer"><span>Showing up to 60 local socket records</span><span>REFRESHES EVERY 3 SEC</span></div>
+        </article>
+        <article class="panel process-panel" id="processes">
+          <div class="panel-heading"><div><div class="eyebrow">RESOURCE CONSUMPTION</div><h2>Top processes</h2></div><span class="subtle-count">BY MEMORY</span></div>
+          <div id="processList" class="process-list"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+          <div class="table-footer"><span>Top 8 by resident memory</span><span>LOCAL</span></div>
+        </article>
+      </section>
+
+      <section class="panel listener-panel">
+        <div class="panel-heading"><div><div class="eyebrow">INBOUND SURFACE</div><h2>Listening ports</h2></div><span id="listenerCount" class="subtle-count">— detected</span></div>
+        <div class="listener-grid" id="listenerGrid"><div class="empty-cell">Checking local listening sockets…</div></div>
+        <div class="listener-footnote">A wildcard address (0.0.0.0 or ::) means a service is bound to all available interfaces. This may be expected; verify services you do not recognize.</div>
+      </section>
+
+      <footer class="footer"><span>© 2026 SENTINEL <i>·</i> BUILT FOR LOCAL VISIBILITY</span><span id="lastUpdated">Waiting for first snapshot</span></footer>
+    </main>
+  </div>
+</body>
+</html>
